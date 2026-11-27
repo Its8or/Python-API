@@ -1,5 +1,8 @@
 # Sistema de Gestão de Títulos
 
+> [!important]
+> ESTE `README.MD` FOI GERADO POR IA.
+
 Projeto prático desenvolvido em Python e MySQL para cadastrar, consultar, atualizar e acompanhar títulos financeiros. A aplicação inclui scripts interativos no terminal e uma interface web com Flask.
 
 O projeto contém recursos para:
