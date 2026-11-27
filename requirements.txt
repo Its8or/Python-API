@@ -1,0 +1,5 @@
+mysql-connector-python
+pandas
+openpyxl
+flask
+python-dotenv
