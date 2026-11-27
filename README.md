@@ -1,39 +1,210 @@
-# Projeto Pratico - API com Python e MySQL (Partes I a V)
+# Sistema de Gestão de Títulos
 
-Projeto consolidado e corrigido a partir dos materiais da disciplina **Back End - Frameworks** (CC - UNINASSAU).
+Projeto prático desenvolvido em Python e MySQL para cadastrar, consultar, atualizar e acompanhar títulos financeiros. A aplicação inclui scripts interativos no terminal e uma interface web com Flask.
 
-## Estrutura do Projeto
+O projeto contém recursos para:
 
-- `database.sql`: criacao da base de dados `db_importDados`, tabelas `TB_TITULOS` e `LOG_TITULO`, view `VW_Resumo_Titulos` e trigger `TR_Baixar_Titulo`.
-- `conexao.py`: configuracao centralizada de ligacao ao MySQL (aceita variaveis de ambiente `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`).
-- `titulos.xlsx`: planilha de exemplo pronta para importacao.
-- `importarTitulos.py` *(Parte I)*: importa registos de `titulos.xlsx` para `TB_TITULOS`.
-- `ListarTitulos.py` *(Parte I)*: lista titulos filtrados por situacao.
-- `BaixarTitulo.py` *(Parte II)*: atualiza a situacao de um titulo e mostra o registo gerado pela trigger em `LOG_TITULO`.
-- `InserirTitulo.py` *(Parte III)*: insere um novo titulo manualmente via terminal.
-- `removerTitulo.py` *(Parte IV)*: remove um titulo apenas se a situacao for `QUITADO`.
-- `acompanhamento.py` *(Parte V)*: interface web em Flask + endpoint JSON (`/api/titulos`) para visualizacao e acompanhamento dos titulos.
+- importar títulos de uma planilha Excel;
+- listar e filtrar títulos por situação;
+- inserir títulos manualmente;
+- atualizar a situação de um título;
+- remover somente títulos quitados;
+- consultar um resumo agregado por situação;
+- acompanhar os dados em uma página web ou pela API JSON.
 
-## Como Executar
+## Tecnologias
 
-1. **Criar o banco de dados no MySQL Workbench:**
-   Execute o conteudo de `database.sql`.
+- Python 3
+- MySQL
+- mysql-connector-python
+- Pandas e OpenPyXL
+- Flask
+- python-dotenv
 
-2. **Ajustar a palavra-passe do MySQL (se necessario):**
-   Edite `conexao.py` (por omissao `user='root'`, `password='DB_PASSWORD'`, `database='db_importDados'`).
+## Estrutura do projeto
 
-3. **Instalar as dependencias Python:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+| Arquivo | Descrição |
+|---|---|
+| `database.sql` | Cria o banco, as tabelas, a view de resumo e o trigger de auditoria |
+| `conexao.py` | Centraliza a conexão com o MySQL |
+| `.env.example` | Modelo das variáveis de ambiente |
+| `titulos.xlsx` | Planilha de exemplo para importação |
+| `importarTitulos.py` | Importa os registros da planilha para o banco |
+| `ListarTitulos.py` | Lista títulos e permite filtrar por situação |
+| `InserirTitulo.py` | Cadastra um título por meio do terminal |
+| `BaixarTitulo.py` | Atualiza a situação de um título |
+| `removerTitulo.py` | Remove um título somente quando está `QUITADO` |
+| `acompanhamento.py` | Executa o painel web e disponibiliza a API JSON |
 
-4. **Executar os scripts:**
-   ```bash
-   python importarTitulos.py
-   python ListarTitulos.py
-   python BaixarTitulo.py
-   python InserirTitulo.py
-   python removerTitulo.py
-   python acompanhamento.py
-   ```
-   Ao executar `acompanhamento.py`, abra `http://127.0.0.1:5000` no navegador.
+## Banco de dados
+
+O script `database.sql` cria o banco `db_importDados` e os seguintes componentes:
+
+- `TB_TITULOS`: tabela principal dos títulos;
+- `LOG_TITULO`: registra alterações de situação e valor;
+- `VW_Resumo_Titulos`: reúne quantidade e valor total por situação;
+- `TR_Baixar_Titulo`: gera registros de auditoria após alterações em títulos.
+
+Execute o arquivo no MySQL Workbench, no MySQL Shell ou em outro cliente compatível:
+
+```sql
+SOURCE database.sql;
+```
+
+No Windows, caso seja necessário indicar o caminho completo, use:
+
+```sql
+SOURCE C:/Users/seu_usuario/caminho/para/Python-API/database.sql;
+```
+
+## Instalação
+
+1. Certifique-se de que o Python 3 e o MySQL estão instalados.
+
+2. Crie e ative um ambiente virtual:
+
+```bash
+python -m venv .venv
+```
+
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+Linux ou macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+3. Instale as dependências:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+4. Configure o arquivo `.env`:
+
+```bash
+copy .env.example .env
+```
+
+Em Linux ou macOS:
+
+```bash
+cp .env.example .env
+```
+
+Edite o `.env` e informe as credenciais do MySQL:
+
+```dotenv
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=sua_senha
+DB_NAME=db_importDados
+```
+
+`DB_PASSWORD` é obrigatória. `DB_HOST`, `DB_PORT`, `DB_USER` e `DB_NAME` possuem valores padrão no código.
+
+## Uso
+
+### Importar títulos da planilha
+
+Coloque os dados em `titulos.xlsx` e execute:
+
+```bash
+python importarTitulos.py
+```
+
+A planilha deve conter estas colunas:
+
+```text
+IDTitulo
+Descricao
+DataTitulo
+DataVencimento
+IDCliente
+NaturezaTitulo
+ValorTitulo
+SituacaoTitulo
+```
+
+As datas devem estar no formato aceito pelo Excel, como `AAAA-MM-DD`. Os IDs informados na planilha são importados pela aplicação; em caso de conflito de chave primária, o MySQL rejeitará o registro duplicado.
+
+### Listar títulos
+
+```bash
+python ListarTitulos.py
+```
+
+Informe uma situação para filtrar, como `PENDENTE` ou `QUITADO`, ou pressione Enter para listar todos os títulos.
+
+### Inserir um título
+
+```bash
+python InserirTitulo.py
+```
+
+Informe no terminal a descrição, as datas, o ID do cliente, a natureza, o valor e a situação.
+
+### Atualizar a situação
+
+```bash
+python BaixarTitulo.py
+```
+
+Informe o ID e a nova situação. Exemplos: `PENDENTE`, `QUITADO` ou `CANCELADO`.
+
+Quando a situação ou o valor é alterado, o trigger `TR_Baixar_Titulo` cria automaticamente um registro em `LOG_TITULO`.
+
+### Remover um título
+
+```bash
+python removerTitulo.py
+```
+
+Somente títulos com situação `QUITADO` podem ser removidos. Títulos pendentes ou cancelados não são excluídos.
+
+### Executar o painel web
+
+```bash
+python acompanhamento.py
+```
+
+Acesse:
+
+```text
+http://127.0.0.1:5000
+```
+
+## API JSON
+
+### Listar todos os títulos
+
+```http
+GET /api/titulos
+```
+
+Exemplo:
+
+```text
+http://127.0.0.1:5000/api/titulos
+```
+
+### Filtrar por situação
+
+```http
+GET /api/titulos?situacao=PENDENTE
+```
+
+A resposta contém os títulos encontrados e o resumo agregado:
+
+```json
+{
+  "titulos": [],
+  "resumo": []
+}
+```
